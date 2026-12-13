@@ -15,13 +15,13 @@ struct SnoopApp: App {
                 .environment(connection).environment(library).environment(recorder)
                 .frame(minWidth: 720, minHeight: 480)
         }
+        #if DEBUG
         .commands {
-            #if DEBUG
             CommandMenu("Debug") {
                 Button("Load Sample Data") { Task { await loadSampleData() } }
             }
-            #endif
         }
+        #endif
         MenuBarExtra {
             MenuBarContent().environment(connection).environment(library).environment(sync)
         } label: {
