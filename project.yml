@@ -18,6 +18,9 @@ settings:
 packages:
   BandKit:
     path: Packages/BandKit
+  GRDB:
+    url: https://github.com/groue/GRDB.swift.git
+    from: "7.0.0"
 targets:
   Snoop:
     type: application
@@ -44,6 +47,7 @@ targets:
         product: WhoopProtocol
       - package: BandKit
         product: Scoring
+      - package: GRDB
   SnoopTests:
     type: bundle.unit-test
     platform: macOS

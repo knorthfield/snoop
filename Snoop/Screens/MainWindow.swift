@@ -27,15 +27,56 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 }
 
 struct MainWindow: View {
+    @Environment(BandConnection.self) private var connection
+    @Environment(Library.self) private var library
     @State private var selection: SidebarItem? = .today
+    @State private var day = Calendar.current.startOfDay(for: .now)
+    @State private var data: DayData?
     @State private var isPairing = false
+
+    private var isToday: Bool { Calendar.current.isDateInToday(day) }
 
     var body: some View {
         NavigationSplitView {
             List(SidebarItem.allCases, selection: $selection) { item in
                 Label(item.title, systemImage: item.systemImage)
             }
+            .navigationSplitViewColumnWidth(min: 160, ideal: 180)
         } detail: {
+            detail
+                .navigationTitle(selection?.title ?? "Snoop")
+                .navigationSubtitle(selection == .trends ? "" : day.formatted(date: .complete, time: .omitted))
+                .toolbar {
+                    if selection != .trends {
+                        ToolbarItemGroup {
+                            Button("Previous Day", systemImage: "chevron.left") { moveDay(by: -1) }
+                            Button("Today") { day = Calendar.current.startOfDay(for: .now) }
+                                .disabled(isToday)
+                            Button("Next Day", systemImage: "chevron.right") { moveDay(by: 1) }
+                                .disabled(isToday)
+                        }
+                    }
+                }
+        }
+        .sheet(isPresented: $isPairing) { PairBandSheet() }
+        .task(id: [day.timeIntervalSinceReferenceDate, Double(library.revision)]) {
+            let store = library.store, day = day
+            data = await Task.detached { DayData.load(day: day, store: store) }.value
+        }
+    }
+
+    @ViewBuilder
+    private var detail: some View {
+        if selection == .trends {
+            TrendsScreen()
+        } else if let data, data.metrics != nil || !data.heartRates.isEmpty {
+            switch selection {
+            case .sleep: SleepScreen(data: data)
+            case .recovery: RecoveryScreen(data: data)
+            case .strain: StrainScreen(data: data)
+            default: TodayScreen(data: data)
+            }
+        } else if connection.pairedBand == nil {
             ContentUnavailableView {
                 Label("No Band Paired", systemImage: "applewatch.slash")
             } description: {
@@ -43,8 +84,13 @@ struct MainWindow: View {
             } actions: {
                 Button("Pair Band…") { isPairing = true }
             }
-            .sheet(isPresented: $isPairing) { PairBandSheet() }
-            .navigationTitle(selection?.title ?? "Snoop")
+        } else {
+            ContentUnavailableView("No Data", systemImage: "calendar",
+                                   description: Text("There is no data for this day. Data shows after the band syncs."))
         }
+    }
+
+    private func moveDay(by days: Int) {
+        day = Calendar.current.date(byAdding: .day, value: days, to: day) ?? day
     }
 }

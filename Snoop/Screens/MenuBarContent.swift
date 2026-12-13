@@ -2,10 +2,19 @@ import SwiftUI
 
 struct MenuBarContent: View {
     @Environment(BandConnection.self) private var connection
+    @Environment(HistorySync.self) private var sync
+    @Environment(Library.self) private var library
     @Environment(\.openWindow) private var openWindow
+    @State private var recovery: Double?
 
     var body: some View {
         Text(statusText)
+            .task(id: library.revision) {
+                recovery = (try? library.store.metrics(for: DayKey.string(for: .now)))?.recovery
+            }
+        if let recovery {
+            Text("Recovery: \(recovery.wholeNumber) %")
+        }
         if connection.status == .connected {
             if let heartRate = connection.heartRate {
                 Text("Heart rate: \(heartRate) bpm")
@@ -14,6 +23,11 @@ struct MenuBarContent: View {
                 Text("Battery: \(battery.formatted(.number.precision(.fractionLength(0)))) %")
             }
         }
+        if let lastSync = sync.lastSync {
+            Text("Last sync: \(lastSync, format: .relative(presentation: .named))")
+        }
+        Button(sync.isSyncing ? "Syncing…" : "Sync Now") { sync.sync() }
+            .disabled(sync.isSyncing || connection.status != .connected)
         Divider()
         Button("Open Snoop") {
             openWindow(id: "main")
