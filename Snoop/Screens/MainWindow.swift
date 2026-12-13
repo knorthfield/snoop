@@ -47,6 +47,7 @@ struct MainWindow: View {
                 .navigationTitle(selection?.title ?? "Snoop")
                 .navigationSubtitle(selection == .trends ? "" : day.formatted(date: .complete, time: .omitted))
                 .toolbar {
+                    ToolbarItem(placement: .status) { SyncStatus() }
                     if selection != .trends {
                         ToolbarItemGroup {
                             Button("Previous Day", systemImage: "chevron.left") { moveDay(by: -1) }
@@ -92,5 +93,37 @@ struct MainWindow: View {
 
     private func moveDay(by days: Int) {
         day = Calendar.current.date(byAdding: .day, value: days, to: day) ?? day
+    }
+}
+
+/// The state of the band and of the history sync, for the toolbar.
+struct SyncStatus: View {
+    @Environment(BandConnection.self) private var connection
+    @Environment(HistorySync.self) private var sync
+
+    var body: some View {
+        HStack(spacing: 6) {
+            if sync.isSyncing { ProgressView().controlSize(.small) }
+            text
+        }
+        .font(.callout)
+        .foregroundStyle(.secondary)
+        .padding(.horizontal, 8)
+    }
+
+    private var text: Text {
+        switch connection.status {
+        case .bluetoothUnavailable: Text("Bluetooth is not available")
+        case .notPaired: Text("No band paired")
+        case .searching: Text("Band not in range")
+        case .connected:
+            if sync.isSyncing {
+                Text("Syncing…")
+            } else if let lastSync = sync.lastSync {
+                Text("Synced \(lastSync, format: .relative(presentation: .named))")
+            } else {
+                Text("Connected")
+            }
+        }
     }
 }

@@ -6,14 +6,20 @@ struct MenuBarContent: View {
     @Environment(Library.self) private var library
     @Environment(\.openWindow) private var openWindow
     @State private var recovery: Double?
+    @State private var steps: Int?
 
     var body: some View {
         Text(statusText)
             .task(id: library.revision) {
-                recovery = (try? library.store.metrics(for: DayKey.string(for: .now)))?.recovery
+                let today = try? library.store.metrics(for: DayKey.string(for: .now))
+                recovery = today?.recovery
+                steps = today?.steps
             }
         if let recovery {
             Text("Recovery: \(recovery.wholeNumber) %")
+        }
+        if let steps {
+            Text("Steps: \(steps)")
         }
         if connection.status == .connected {
             if let heartRate = connection.heartRate {

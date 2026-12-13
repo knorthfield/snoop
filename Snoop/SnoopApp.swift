@@ -12,7 +12,7 @@ struct SnoopApp: App {
     var body: some Scene {
         Window("Snoop", id: "main") {
             MainWindow()
-                .environment(connection).environment(library).environment(recorder)
+                .environment(connection).environment(library).environment(recorder).environment(sync)
                 .frame(minWidth: 720, minHeight: 480)
         }
         #if DEBUG
