@@ -34,6 +34,7 @@ struct MenuBarContent: View {
             NSApplication.shared.activate()
         }
         SettingsLink()
+            .keyboardShortcut(",")
         Divider()
         Button("Quit Snoop") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
