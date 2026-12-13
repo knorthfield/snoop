@@ -28,6 +28,7 @@ enum SidebarItem: String, CaseIterable, Identifiable {
 
 struct MainWindow: View {
     @State private var selection: SidebarItem? = .today
+    @State private var isPairing = false
 
     var body: some View {
         NavigationSplitView {
@@ -39,7 +40,10 @@ struct MainWindow: View {
                 Label("No Band Paired", systemImage: "applewatch.slash")
             } description: {
                 Text("Pair your WHOOP band to see your data.")
+            } actions: {
+                Button("Pair Band…") { isPairing = true }
             }
+            .sheet(isPresented: $isPairing) { PairBandSheet() }
             .navigationTitle(selection?.title ?? "Snoop")
         }
     }

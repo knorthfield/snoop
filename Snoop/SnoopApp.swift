@@ -4,15 +4,19 @@ import SwiftUI
 struct SnoopApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
 
+    private let connection = BandConnection.shared
+
     var body: some Scene {
         Window("Snoop", id: "main") {
-            MainWindow()
+            MainWindow().environment(connection)
         }
-        MenuBarExtra("Snoop", systemImage: "heart") {
-            MenuBarContent()
+        MenuBarExtra {
+            MenuBarContent().environment(connection)
+        } label: {
+            MenuBarLabel().environment(connection)
         }
         Settings {
-            SettingsWindow()
+            SettingsWindow().environment(connection)
         }
     }
 }

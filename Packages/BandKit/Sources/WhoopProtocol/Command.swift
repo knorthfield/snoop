@@ -113,3 +113,10 @@ extension Command {
         }
     }
 }
+
+// MARK: WHOOP 4 only
+
+extension Command {
+    /// Stops the stream of raw sensor packets that a WHOOP 4 can send about two times each second.
+    public static let stopRawStream = Command(number: 63, payload: [0x00])
+}

@@ -1,16 +1,49 @@
 import SwiftUI
 
 struct MenuBarContent: View {
+    @Environment(BandConnection.self) private var connection
     @Environment(\.openWindow) private var openWindow
 
     var body: some View {
-        Text("No band paired")
+        Text(statusText)
+        if connection.status == .connected {
+            if let heartRate = connection.heartRate {
+                Text("Heart rate: \(heartRate) bpm")
+            }
+            if let battery = connection.batteryPercent {
+                Text("Battery: \(battery.formatted(.number.precision(.fractionLength(0)))) %")
+            }
+        }
         Divider()
         Button("Open Snoop") {
             openWindow(id: "main")
             NSApplication.shared.activate()
         }
+        SettingsLink()
+        Divider()
         Button("Quit Snoop") { NSApplication.shared.terminate(nil) }
             .keyboardShortcut("q")
+    }
+
+    private var statusText: LocalizedStringKey {
+        switch connection.status {
+        case .bluetoothUnavailable: "Bluetooth is not available"
+        case .notPaired: "No band paired"
+        case .searching: "Searching for \(connection.pairedBand?.name ?? "")…"
+        case .connected: "\(connection.pairedBand?.name ?? "") connected"
+        }
+    }
+}
+
+/// The menu bar item: a heart, with the live heart rate when there is one.
+struct MenuBarLabel: View {
+    @Environment(BandConnection.self) private var connection
+
+    var body: some View {
+        if let heartRate = connection.heartRate {
+            Label("\(heartRate)", systemImage: "heart.fill").labelStyle(.titleAndIcon)
+        } else {
+            Image(systemName: "heart")
+        }
     }
 }
