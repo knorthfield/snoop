@@ -1,0 +1,70 @@
+name: Snoop
+options:
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+settings:
+  base:
+    MARKETING_VERSION: "0.1.0"
+    CURRENT_PROJECT_VERSION: "1"
+    SWIFT_VERSION: "6.0"
+    SWIFT_DEFAULT_ACTOR_ISOLATION: MainActor
+    SWIFT_APPROACHABLE_CONCURRENCY: YES
+    DEVELOPMENT_TEAM: UYV646HSVB
+    CODE_SIGN_STYLE: Manual
+    CODE_SIGN_IDENTITY: Apple Development
+    ARCHS: arm64
+packages:
+  BandKit:
+    path: Packages/BandKit
+targets:
+  Snoop:
+    type: application
+    platform: macOS
+    sources:
+      - Snoop
+    info:
+      path: Snoop/Info.plist
+      properties:
+        CFBundleName: Snoop
+        CFBundleDisplayName: Snoop
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        LSMinimumSystemVersion: "26.0"
+        LSApplicationCategoryType: public.app-category.healthcare-fitness
+        NSBluetoothAlwaysUsageDescription: "Snoop connects to your WHOOP band over Bluetooth. All data stays on your Mac."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.krisnorthfield.snoop2
+        PRODUCT_NAME: Snoop
+        ENABLE_HARDENED_RUNTIME: YES
+    dependencies:
+      - package: BandKit
+        product: WhoopProtocol
+      - package: BandKit
+        product: Scoring
+  SnoopTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - SnoopTests
+    dependencies:
+      - target: Snoop
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.krisnorthfield.snoop2.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Snoop.app/Contents/MacOS/Snoop"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+schemes:
+  Snoop:
+    build:
+      targets:
+        Snoop: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - SnoopTests
